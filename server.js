@@ -1,55 +1,39 @@
+// server.js
 const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
-
 const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
+const http = require('http').createServer(app);
+const io = require('socket.io')(http);
 
+// 让浏览器访问 public 文件夹里的静态资源
 app.use(express.static('public'));
-app.use(express.json());
 
-let leaderboard = []; // 排行榜数组
-let onlinePlayers = {}; // 联机玩家信息
+// 排行榜数据（简单存储在内存里，刷新服务器会重置）
+let leaderboard = [];
 
-// 获取排行榜
-app.get('/leaderboard', (req, res) => {
-    res.json(leaderboard.sort((a,b)=>b.score-a.score).slice(0,10));
-});
-
-// 提交分数
-app.post('/leaderboard', (req,res)=>{
-    const { nickname, score } = req.body;
-    if(nickname && typeof score==='number'){
-        leaderboard.push({nickname, score});
-        io.emit('updateLeaderboard', leaderboard.sort((a,b)=>b.score-a.score).slice(0,10));
-        res.json({success:true});
-    }else{
-        res.status(400).json({success:false});
-    }
-});
-
+// WebSocket 联机功能
 io.on('connection', (socket) => {
-    console.log('A user connected:', socket.id);
+    console.log('A user connected');
 
-    // 新玩家加入
-    socket.on('joinGame', nickname => {
-        onlinePlayers[socket.id] = { nickname };
-        io.emit('updatePlayers', Object.values(onlinePlayers));
+    // 监听客户端分数上传
+    socket.on('submitScore', (data) => {
+        // data = {name: '玩家昵称', score: 数值}
+        leaderboard.push(data);
+        // 排序，分数最高在前
+        leaderboard.sort((a, b) => b.score - a.score);
+        // 保留前 10 名
+        if (leaderboard.length > 10) leaderboard = leaderboard.slice(0, 10);
+        // 实时广播排行榜
+        io.emit('leaderboardUpdate', leaderboard);
     });
 
-    // 玩家消行发送给其他玩家
-    socket.on('sendLine', data => {
-        socket.broadcast.emit('receiveLine', data);
-    });
-
-    // 玩家断开连接
-    socket.on('disconnect', ()=>{
-        delete onlinePlayers[socket.id];
-        io.emit('updatePlayers', Object.values(onlinePlayers));
-        console.log('A user disconnected:', socket.id);
+    // 断开连接
+    socket.on('disconnect', () => {
+        console.log('A user disconnected');
     });
 });
 
-const PORT = 3000;
-server.listen(PORT, ()=>console.log(`Server running on http://localhost:${PORT}`));
+// 端口适配 Render 或本地
+const PORT = process.env.PORT || 3000;
+http.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
