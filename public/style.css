@@ -1,0 +1,41 @@
+body {
+    background-color: #f0f8ff;
+    color: #000080;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#welcome-screen {
+    margin-top: 50px;
+    text-align: center;
+}
+
+#nickname, #start-btn {
+    padding: 10px;
+    font-size: 16px;
+}
+
+#start-btn {
+    margin-left: 10px;
+}
+
+#game-container {
+    display: flex;
+    margin-top: 20px;
+}
+
+#tetris {
+    border: 2px solid #000080;
+    background-color: #ffffff;
+}
+
+#side-panel {
+    margin-left: 20px;
+}
+
+#leaderboard, #online-players {
+    list-style: none;
+    padding: 0;
+}
