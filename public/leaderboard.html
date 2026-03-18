@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Leaderboard - HZNuer Tetris</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Leaderboard of HZNuer</h1>
+<ul id="leaderboard"></ul>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+socket.on('leaderboardUpdate', (data) => {
+    const list = document.getElementById('leaderboard');
+    list.innerHTML = '';
+    data.forEach((p, i) => {
+        const li = document.createElement('li');
+        li.innerText = `${i+1}. ${p.name} - ${p.score}`;
+        list.appendChild(li);
+    });
+});
+</script>
+</body>
+</html>

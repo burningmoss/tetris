@@ -1,25 +1,28 @@
-// server.js
 const express = require('express');
 const app = express();
 const http = require('http').createServer(app);
 const io = require('socket.io')(http);
 const path = require('path');
 
-// 让浏览器访问 public 文件夹里的静态资源
+// 静态资源
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 根路径返回 index.html
+// 路由
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+app.get('/leaderboard', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'leaderboard.html'));
 });
 
-// 排行榜数据（内存版）
+// 排行榜数据（内存版，可升级数据库）
 let leaderboard = [];
 
-// WebSocket 联机功能
+// 联机逻辑
 io.on('connection', (socket) => {
-    console.log('A user connected');
+    console.log('A player connected');
 
+    // 玩家提交分数
     socket.on('submitScore', (data) => {
         leaderboard.push(data);
         leaderboard.sort((a, b) => b.score - a.score);
@@ -27,13 +30,13 @@ io.on('connection', (socket) => {
         io.emit('leaderboardUpdate', leaderboard);
     });
 
-    socket.on('disconnect', () => {
-        console.log('A user disconnected');
+    // 联机更新游戏板
+    socket.on('updateGame', (data) => {
+        socket.broadcast.emit('updateOpponent', data);
     });
+
+    socket.on('disconnect', () => console.log('A player disconnected'));
 });
 
-// 端口适配 Render 或本地
 const PORT = process.env.PORT || 3000;
-http.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+http.listen(PORT, () => console.log(`Server running on port ${PORT}`));

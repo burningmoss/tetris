@@ -1,28 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Tetris World of Hznuer</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<title>Tetris World of HZNuer</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="welcome-screen">
-        <h1>Welcome to Tetris World of Hznuer-PythonClass</h1>
-        <input type="text" id="nickname" placeholder="Enter your nickname">
-        <button id="start-btn">Start Game</button>
-    </div>
 
-    <div id="game-container" style="display:none;">
-        <canvas id="tetris" width="300" height="600"></canvas>
-        <div id="side-panel">
-            <h2>The rank list of hznuer</h2>
-            <ul id="leaderboard"></ul>
-            <h3>Online Players</h3>
-            <ul id="online-players"></ul>
-        </div>
-    </div>
+<h1>welcome to tetris world of hznuer-pythonclass</h1>
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="tetris.js"></script>
+<input id="nameInput" placeholder="Enter your name">
+<button onclick="startGame()">Start</button>
+<button onclick="window.open('/leaderboard','_blank')">View Leaderboard</button>
+
+<div class="game-container">
+    <canvas id="game" width="200" height="400"></canvas>
+    <canvas id="opponent" width="200" height="400"></canvas>
+
+    <div class="rank">
+        <h2>the rank list of hznuer</h2>
+        <ul id="leaderboard"></ul>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="tetris.js"></script>
 </body>
 </html>
