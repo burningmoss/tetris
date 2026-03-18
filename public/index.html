@@ -2,28 +2,82 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Tetris World of HZNuer</title>
-<link rel="stylesheet" href="style.css">
+<title>Tetris World of HZNUer</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;}
+body {min-height:100vh; display:flex; justify-content:center; align-items:center; background:linear-gradient(135deg,#1e3c72,#2a5298); padding:20px;}
+.container {max-width:1200px; width:100%; background:rgba(255,255,255,0.1); backdrop-filter:blur(15px); border-radius:30px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.7); padding:40px; text-align:center;}
+h1 {font-size:3rem; font-weight:800; color:#f5f5f5; margin-bottom:30px; text-shadow:2px 2px 15px rgba(0,0,0,0.5); letter-spacing:-0.5px;}
+.start-panel {display:flex; justify-content:center; align-items:center; gap:15px; flex-wrap:wrap; margin-bottom:40px;}
+#nameInput {padding:14px 25px; font-size:1.1rem; border-radius:40px; border:2px solid rgba(255,255,255,0.3); outline:none; width:250px; background:rgba(255,255,255,0.25); color:#fff; backdrop-filter:blur(5px); transition:border-color 0.3s, box-shadow 0.3s;}
+#nameInput:focus {border-color:#00c6ff; box-shadow:0 0 20px rgba(0,198,255,0.5);}
+#modeSelect {padding:14px 20px; font-size:1.1rem; border-radius:40px; border:2px solid rgba(255,255,255,0.3); outline:none; background:rgba(255,255,255,0.25); color:#fff; backdrop-filter:blur(5px);}
+.start-panel button {padding:14px 30px; font-size:1.1rem; font-weight:600; border:none; border-radius:40px; cursor:pointer; transition:transform 0.2s, box-shadow 0.3s;}
+.start-panel button:first-of-type {background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; box-shadow:0 10px 25px rgba(0,198,255,0.5);}
+.start-panel button:last-of-type {background:rgba(255,255,255,0.2); color:#f5f5f5; border:2px solid rgba(255,255,255,0.4);}
+.start-panel button:hover {transform:translateY(-3px); box-shadow:0 20px 30px rgba(0,198,255,0.7);}
+#gameContainer {display:none; flex-wrap:wrap; justify-content:center; gap:30px;}
+.canvas-area {display:flex; gap:20px; flex-wrap:wrap; justify-content:center;}
+canvas {border-radius:20px; box-shadow:0 20px 35px rgba(0,0,0,0.5); background: rgba(0,0,0,0.6);}
+#game {background: rgba(15,23,42,0.8);}
+#opponent {background: rgba(30,41,59,0.8);}
+.rank {background: rgba(255,255,255,0.15); backdrop-filter:blur(10px); border-radius:25px; padding:25px; min-width:250px; max-height:600px; overflow-y:auto; box-shadow:0 20px 30px rgba(0,0,0,0.5);}
+.rank h2 {font-size:2rem; color:#f5f5f5; border-bottom:3px solid #00c6ff; padding-bottom:10px; margin-bottom:20px;}
+#leaderboard {list-style:none; padding:0;}
+#leaderboard li {padding:10px 0; font-size:1.2rem; color:#fff; border-bottom:1px solid rgba(255,255,255,0.2); display:flex; justify-content:space-between;}
+@media(max-width:768px){h1{font-size:2.2rem;} #gameContainer{flex-direction:column; align-items:center;} .rank{width:100%;}}
+</style>
 </head>
 <body>
 
-<h1>welcome to tetris world of hznuer-pythonclass</h1>
+<div class="container">
+  <h1>Welcome to Tetris World of HZNUer</h1>
 
-<input id="nameInput" placeholder="Enter your name">
-<button onclick="startGame()">Start</button>
-<button onclick="window.open('/leaderboard','_blank')">View Leaderboard</button>
+  <div class="start-panel">
+    <input id="nameInput" placeholder="Enter your name">
+    <select id="modeSelect">
+      <option value="single">Single Player</option>
+      <option value="pk">PK Mode</option>
+    </select>
+    <button onclick="startGame()">Start</button>
+    <button onclick="window.open('/leaderboard','_blank')">View Leaderboard</button>
+  </div>
 
-<div class="game-container">
-    <canvas id="game" width="200" height="400"></canvas>
-    <canvas id="opponent" width="200" height="400"></canvas>
-
-    <div class="rank">
-        <h2>the rank list of hznuer</h2>
+  <div id="gameContainer">
+    <div class="game-container">
+      <div class="canvas-area">
+        <canvas id="game" width="300" height="600"></canvas>
+        <canvas id="opponent" width="300" height="600"></canvas>
+      </div>
+      <div class="rank">
+        <h2>Leaderboard</h2>
         <ul id="leaderboard"></ul>
+      </div>
     </div>
+  </div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="tetris.js"></script>
+<script>
+function startGame(){
+  const name = document.getElementById('nameInput').value.trim();
+  if(!name){ alert("Please enter your name!"); return; }
+  window.playerName = name;
+  window.gameMode = document.getElementById('modeSelect').value;
+
+  document.getElementById('gameContainer').style.display = 'flex';
+  document.querySelector('.start-panel').style.display = 'none';
+
+  if(window.gameMode === 'single'){
+      document.getElementById('opponent').style.display = 'none';
+  } else {
+      document.getElementById('opponent').style.display = 'block';
+  }
+
+  initGame(); // 初始化游戏
+}
+</script>
+
 </body>
 </html>
